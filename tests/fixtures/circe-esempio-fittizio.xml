@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  FILE DI ESEMPIO FITTIZIO — NON è un tracciato ufficiale CIRCE.
+  Serve solo a testare il parser e la mappatura configurabile di ServiceDue.
+  Tutti i dati (persone, codici, indirizzi) sono inventati.
+-->
+<ce:EsportazioneImpianti xmlns:ce="urn:esempio:catasto" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ce:Impianto ce:codiceImpianto="VEN0000001">
+    <ce:CodiceImpianto>VEN0000001</ce:CodiceImpianto>
+    <ce:Responsabile>
+      <ce:Nome>Mario</ce:Nome>
+      <ce:Cognome>Esempio</ce:Cognome>
+      <ce:CodiceFiscale>RSSMRA85T10A562S</ce:CodiceFiscale>
+      <ce:Email>Mario.Esempio@esempio.test</ce:Email>
+    </ce:Responsabile>
+    <ce:Ubicazione>
+      <ce:Indirizzo>Via delle Prove</ce:Indirizzo>
+      <ce:Civico>12</ce:Civico>
+      <ce:CAP>31100</ce:CAP>
+      <ce:Comune>Treviso</ce:Comune>
+      <ce:Provincia>tv</ce:Provincia>
+    </ce:Ubicazione>
+    <ce:Generatore>
+      <ce:Tipologia>Caldaia a condensazione</ce:Tipologia>
+      <ce:Marca>Termoalfa</ce:Marca>
+      <ce:Modello>Condens 25</ce:Modello>
+      <ce:Matricola>SN-0001</ce:Matricola>
+      <ce:DataInstallazione>15/03/2018</ce:DataInstallazione>
+      <ce:PotenzaTermicaUtile>24,5</ce:PotenzaTermicaUtile>
+      <ce:Combustibile>Gas naturale</ce:Combustibile>
+    </ce:Generatore>
+    <ce:Generatore>
+      <ce:Tipologia>Solare termico</ce:Tipologia>
+      <ce:Marca>Sole Prova</ce:Marca>
+      <ce:Matricola>ST-77</ce:Matricola>
+    </ce:Generatore>
+    <ce:Manutenzione><ce:Data>10/10/2024</ce:Data><ce:Note>Pulizia bruciatore</ce:Note></ce:Manutenzione>
+    <ce:Manutenzione><ce:Data>2025-10-08</ce:Data></ce:Manutenzione>
+    <ce:ControlloEfficienza>
+      <ce:DataControllo>08/10/2025</ce:DataControllo>
+      <ce:Esito>Conforme</ce:Esito>
+      <ce:NumeroRapporto>R-2025-001</ce:NumeroRapporto>
+    </ce:ControlloEfficienza>
+  </ce:Impianto>
+  <ce:Impianto>
+    <ce:CodiceImpianto>VEN0000002</ce:CodiceImpianto>
+    <ce:Responsabile>
+      <ce:RagioneSociale>Condominio Esempio</ce:RagioneSociale>
+      <ce:PartitaIva>12345678903</ce:PartitaIva>
+    </ce:Responsabile>
+    <ce:Ubicazione>
+      <ce:Indirizzo>Piazza Fittizia 3</ce:Indirizzo>
+      <ce:CAP>3010</ce:CAP>
+      <ce:Comune>Mestre</ce:Comune>
+    </ce:Ubicazione>
+    <ce:Generatore>
+      <ce:Tipologia>Pompa di calore</ce:Tipologia>
+      <ce:Marca>Clima Nord</ce:Marca>
+      <ce:Matricola>PDC-42</ce:Matricola>
+      <ce:DataInstallazione>31/02/2020</ce:DataInstallazione>
+      <ce:Combustibile>Energia elettrica</ce:Combustibile>
+    </ce:Generatore>
+  </ce:Impianto>
+  <ce:Impianto>
+    <ce:Ubicazione><ce:Comune>Padova</ce:Comune></ce:Ubicazione>
+  </ce:Impianto>
+</ce:EsportazioneImpianti>
