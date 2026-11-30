@@ -38,6 +38,7 @@ export function friendlyError(err: unknown): string {
           (err as { message?: string }).message,
           (err as { details?: string }).details,
           (err as { hint?: string }).hint,
+          (err as { code?: string }).code,
         ]
           .filter(Boolean)
           .join(" ")
