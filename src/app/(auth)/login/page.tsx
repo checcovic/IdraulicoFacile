@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { Card, Field, Input } from "@/components/ui/primitives";
-import { signIn } from "../actions";
+import { resendConfirmation, signIn } from "../actions";
 
 export const metadata: Metadata = { title: "Accedi" };
 
@@ -30,6 +30,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
         <SubmitButton className="w-full">Accedi</SubmitButton>
       </ActionForm>
+      <details className="mt-5 rounded-md border p-3 text-sm" open={sp.errore === "link"}>
+        <summary className="cursor-pointer text-muted-foreground">Non hai ricevuto l&apos;email di conferma o il link è scaduto?</summary>
+        <ActionForm action={resendConfirmation} className="mt-3 grid gap-3" resetOnSuccess>
+          <Input name="email" type="email" placeholder="La tua email" autoComplete="email" required aria-label="Email" />
+          <SubmitButton variant="outline" size="sm">Invia di nuovo l&apos;email di conferma</SubmitButton>
+          <p className="text-xs text-muted-foreground">Apri il nuovo link subito e una sola volta, dallo stesso browser.</p>
+        </ActionForm>
+      </details>
       <p className="mt-5 text-center text-sm text-muted-foreground">
         Non hai un account?{" "}
         <Link href="/registrati" className="font-medium text-primary hover:underline">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import {
   ArrowRight, BellRing, CalendarDays, Check, FileCheck2, FileUp, Flame, GitCompareArrows, MapPinned, ShieldCheck, Smartphone, Users, Wrench, X,
 } from "lucide-react";
@@ -128,7 +129,11 @@ function DashboardPreview() {
   );
 }
 
-export default function LandingPage() {
+export default async function LandingPage({ searchParams }: { searchParams: Promise<{ error_code?: string; code?: string }> }) {
+  const sp = await searchParams;
+  // Supabase falls back to the Site URL when an email link fails or the redirect URL is not allowed.
+  if (sp.error_code) redirect("/login?errore=link");
+  if (sp.code) redirect(`/auth/callback?code=${encodeURIComponent(sp.code)}&next=/onboarding`);
   return (
     <>
       <section className="relative overflow-hidden border-b">

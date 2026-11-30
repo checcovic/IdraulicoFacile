@@ -93,6 +93,24 @@ export async function requestPasswordReset(formData: FormData): Promise<ActionRe
   });
 }
 
+export async function resendConfirmation(formData: FormData): Promise<ActionResult> {
+  return runAction<undefined>(async () => {
+    const input = z.object({ email }).parse({ email: formData.get("email") });
+    const ip = await clientIp();
+    if (!(await rateLimit("resend", `${ip}|${input.email}`, 3, 3600))) {
+      throw new ActionError("Troppe richieste. Riprova più tardi.");
+    }
+    const supabase = await createClient();
+    await supabase.auth.resend({
+      type: "signup",
+      email: input.email,
+      options: { emailRedirectTo: appUrl("/auth/callback?next=/onboarding") },
+    });
+    // Same response whether or not the account exists (no user enumeration).
+    return { ok: true as const, message: "Se l'account è in attesa di conferma, riceverai una nuova email." };
+  });
+}
+
 export async function updatePassword(formData: FormData): Promise<ActionResult> {
   const result = await runAction(async () => {
     const input = z
