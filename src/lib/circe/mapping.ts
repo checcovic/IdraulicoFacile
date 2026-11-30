@@ -89,63 +89,86 @@ export const FIELD_LABELS: Record<string, string> = {
   report_code: "Numero rapporto",
 };
 
+/*
+ * Default mapping for the CIRCE "LibrettoImpianto" XML export (one system per file), verified
+ * against a real export. Structure (element names only):
+ *   LibrettoImpianto/CodCatastoImpianto
+ *   LibrettoImpianto/SchedaIdentificativa/ResponsabileImpianto/{Nome,Cognome,CodiceFiscale}
+ *   LibrettoImpianto/SchedaIdentificativa/UbicazioneDestinazioneEdificio/{Indirizzo,NumeroCivico,Comune,Provincia}
+ *   LibrettoImpianto/Generatori/GruppiTermici_Caldaie/GruppoTermico/SituazioneIniziale/{Fabbricante,Modello,Matricola,...}
+ *   LibrettoImpianto/RisultatiVerifichePeriodiche/VerificheGruppiTermici_Caldaie/GruppoTermico/Verifiche/VerificaGruppoTermico/@data
+ *       → section 11.1 (periodic checks of each heat generator): used as maintenance history
+ *   LibrettoImpianto/RisultatiVerifichePeriodiche/VerificheGruppiTermici_Caldaie/InterventiControlloManutenzione/OperazioniEseguite/OperazioneEseguita/@data
+ *       → control/maintenance operations performed: also maintenance history
+ *   LibrettoImpianto/InterventiControlloEfficienzaEnergetica/Controllo/@data
+ *       → energy efficiency checks: kept separate (inspections)
+ * The older generic guesses are kept as fallbacks for other export formats.
+ */
+const SI = "Generatori/GruppiTermici_Caldaie/GruppoTermico/SituazioneIniziale";
+const RESP = "SchedaIdentificativa/ResponsabileImpianto";
+const UBIC = "SchedaIdentificativa/UbicazioneDestinazioneEdificio";
+
 export const DEFAULT_MAPPING: ImportMapping = {
   version: 1,
   recordPath: "",
   system: {
-    circe_code: ["//CodiceImpianto", "//CodiceCatasto", "//codice_impianto", "//CodImpianto", "@codiceImpianto", "@codice"],
-    regional_code: ["//CodiceRegionale", "//CodiceTarga", "//Targa", "//targa_impianto"],
-    category: ["//TipologiaGeneratore", "//CategoriaGeneratore", "//Tipologia", "//TipoImpianto", "//tipo_generatore"],
-    manufacturer: ["//Generatore/Marca", "//Generatore/Costruttore", "//Marca", "//Costruttore", "//Fabbricante"],
-    model: ["//Generatore/Modello", "//Modello"],
-    serial_number: ["//Generatore/Matricola", "//Matricola", "//NumeroMatricola", "//NumeroSerie"],
-    installation_date: ["//Generatore/DataInstallazione", "//DataInstallazione", "//data_installazione"],
-    thermal_power_kw: ["//Generatore/PotenzaTermicaUtile", "//PotenzaTermicaNominale", "//PotenzaTermica", "//PotenzaNominale", "//Potenza"],
-    fuel_type: ["//Generatore/Combustibile", "//Combustibile", "//Alimentazione"],
-    last_maintenance_date: ["//DataUltimaManutenzione", "//UltimaManutenzione/Data"],
-    next_maintenance_date: ["//DataProssimaManutenzione", "//ProssimaManutenzione/Data"],
+    circe_code: ["CodCatastoImpianto", "//CodCatastoImpianto", "//CodiceImpianto", "//CodiceCatasto", "@codiceImpianto"],
+    regional_code: ["//CodiceRegionale", "//CodiceTarga", "//Targa"],
+    category: [`${SI}/Tipo`, "//SituazioneIniziale/Tipo", "//TipologiaGeneratore", "//Tipologia"],
+    manufacturer: [`${SI}/Fabbricante`, "//SituazioneIniziale/Fabbricante", "//Generatore/Marca", "//Marca", "//Costruttore"],
+    model: [`${SI}/Modello`, "//SituazioneIniziale/Modello", "//Generatore/Modello"],
+    serial_number: [`${SI}/Matricola`, "//SituazioneIniziale/Matricola", "//Generatore/Matricola", "//NumeroMatricola"],
+    installation_date: [`${SI}/@dataInstallazione`, "//SituazioneIniziale/@dataInstallazione", "//DataInstallazione"],
+    thermal_power_kw: [`${SI}/PotenzaTermicaUtile`, "//SituazioneIniziale/PotenzaTermicaUtile", "//PotenzaTermicaNominale", "//PotenzaTermica"],
+    fuel_type: [`${SI}/Combustibile`, "//SituazioneIniziale/Combustibile", "//Generatore/Combustibile"],
+    // Derived from the latest maintenance-history date when not given explicitly.
+    last_maintenance_date: ["//DataUltimaManutenzione"],
+    next_maintenance_date: ["//DataProssimaManutenzione"],
   },
   responsible: {
-    first_name: ["//Responsabile/Nome", "//ResponsabileImpianto/Nome", "//Occupante/Nome", "//Proprietario/Nome"],
-    last_name: ["//Responsabile/Cognome", "//ResponsabileImpianto/Cognome", "//Occupante/Cognome", "//Proprietario/Cognome"],
-    company_name: ["//Responsabile/RagioneSociale", "//ResponsabileImpianto/RagioneSociale", "//Responsabile/Denominazione"],
-    tax_code: ["//Responsabile/CodiceFiscale", "//ResponsabileImpianto/CodiceFiscale", "//Responsabile/CF"],
-    vat_number: ["//Responsabile/PartitaIva", "//ResponsabileImpianto/PartitaIva", "//Responsabile/PIVA"],
-    email: ["//Responsabile/Email", "//ResponsabileImpianto/Email", "//Responsabile/Mail"],
-    pec: ["//Responsabile/PEC", "//Responsabile/Pec"],
-    phone: ["//Responsabile/Telefono", "//ResponsabileImpianto/Telefono", "//Responsabile/Cellulare"],
+    first_name: [`${RESP}/Nome`, "//Responsabile/Nome"],
+    last_name: [`${RESP}/Cognome`, "//Responsabile/Cognome"],
+    company_name: [`${RESP}/RagioneSociale`, `${RESP}/Denominazione`, "//Responsabile/RagioneSociale"],
+    tax_code: [`${RESP}/CodiceFiscale`, "//Responsabile/CodiceFiscale"],
+    vat_number: [`${RESP}/PartitaIva`, `${RESP}/PartitaIVA`, "//Responsabile/PartitaIva"],
+    email: [`${RESP}/Email`, `${RESP}/Mail`, "//Responsabile/Email"],
+    pec: [`${RESP}/PEC`, `${RESP}/Pec`],
+    phone: [`${RESP}/Telefono`, `${RESP}/Cellulare`],
   },
   address: {
-    address: ["//Ubicazione/Indirizzo", "//IndirizzoImpianto", "//UbicazioneImpianto/Indirizzo", "//Indirizzo", "//Via"],
-    street_number: ["//Ubicazione/Civico", "//UbicazioneImpianto/Civico", "//Civico", "//NumeroCivico"],
-    postal_code: ["//Ubicazione/CAP", "//UbicazioneImpianto/CAP", "//CAP", "//Cap"],
-    municipality: ["//Ubicazione/Comune", "//UbicazioneImpianto/Comune", "//Comune"],
-    province: ["//Ubicazione/Provincia", "//UbicazioneImpianto/Provincia", "//Provincia", "//SiglaProvincia"],
+    address: [`${UBIC}/Indirizzo`, "//Ubicazione/Indirizzo"],
+    street_number: [`${UBIC}/NumeroCivico`, "//Ubicazione/Civico"],
+    postal_code: [`${UBIC}/CAP`, `${UBIC}/Cap`, "//Ubicazione/CAP"],
+    municipality: [`${UBIC}/Comune`, "//Ubicazione/Comune"],
+    province: [`${UBIC}/Provincia`, "//Ubicazione/Provincia"],
   },
   generators: {
-    path: "//Generatore",
+    path: "Generatori/GruppiTermici_Caldaie/GruppoTermico, //Generatore",
     fields: {
-      category: ["Tipologia", "Categoria", "@tipo"],
-      manufacturer: ["Marca", "Costruttore", "Fabbricante"],
-      model: ["Modello"],
-      serial_number: ["Matricola", "NumeroMatricola", "NumeroSerie"],
-      installation_date: ["DataInstallazione"],
-      thermal_power_kw: ["PotenzaTermicaUtile", "PotenzaTermicaNominale", "PotenzaTermica", "Potenza"],
-      fuel_type: ["Combustibile", "Alimentazione"],
+      category: ["SituazioneIniziale/Tipo", "Tipologia"],
+      manufacturer: ["SituazioneIniziale/Fabbricante", "Marca", "Costruttore"],
+      model: ["SituazioneIniziale/Modello", "Modello"],
+      serial_number: ["SituazioneIniziale/Matricola", "Matricola"],
+      installation_date: ["SituazioneIniziale/@dataInstallazione", "DataInstallazione"],
+      thermal_power_kw: ["SituazioneIniziale/PotenzaTermicaUtile", "PotenzaTermicaUtile", "PotenzaTermica"],
+      fuel_type: ["SituazioneIniziale/Combustibile", "Combustibile"],
     },
   },
   maintenance: {
-    path: "//Manutenzione",
-    fields: { date: ["DataIntervento", "Data", "DataManutenzione"], notes: ["Note", "Osservazioni"] },
+    path:
+      "RisultatiVerifichePeriodiche/VerificheGruppiTermici_Caldaie/GruppoTermico/Verifiche/VerificaGruppoTermico, " +
+      "RisultatiVerifichePeriodiche/VerificheGruppiTermici_Caldaie/InterventiControlloManutenzione/OperazioniEseguite/OperazioneEseguita, " +
+      "//Manutenzione",
+    fields: { date: ["@data", "Data", "DataIntervento"], notes: ["Annotazioni", "Note"] },
   },
   inspections: {
-    path: "//ControlloEfficienza",
-    sectionLabel: "11.1.1",
+    path: "InterventiControlloEfficienzaEnergetica/Controllo, //ControlloEfficienza",
+    sectionLabel: "Controllo di efficienza energetica",
     fields: {
-      date: ["DataControllo", "Data"],
-      next_date: ["DataProssimoControllo", "ProssimoControllo"],
-      result: ["Esito", "EsitoControllo"],
-      report_code: ["NumeroRapporto", "CodiceRapporto", "Rapporto"],
+      date: ["@data", "DataControllo", "Data"],
+      next_date: ["@dataProssimoControllo", "DataProssimoControllo"],
+      result: ["Esito"],
+      report_code: ["NumeroRapporto", "CodiceRapporto"],
     },
   },
 };

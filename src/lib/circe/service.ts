@@ -101,13 +101,16 @@ export async function commitRecord(
       const { data: sys } = await supabase.from("systems").select("category, maintenance_interval_months").eq("id", match.existingSystemId).single();
       if (sys) {
         const due = addMonths(String(patch.last_maintenance_date), resolveIntervalMonths(sys, settings));
-        await supabase
+        // Recalculate only deadlines generated automatically (e.g. "unknown history → due today");
+        // deadlines set by hand in ServiceDue are never overwritten by an import.
+        const { data: moved } = await supabase
           .from("maintenance_records")
-          .update({ due_date: due })
+          .update({ due_date: due, status: "programmata" })
           .eq("system_id", match.existingSystemId)
           .in("status", ["programmata", "da_contattare"])
-          .lt("due_date", due);
-        await supabase.from("systems").update({ next_maintenance_date: due }).eq("id", match.existingSystemId);
+          .in("source", ["auto", "import"])
+          .select("id");
+        if (moved?.length) await supabase.from("systems").update({ next_maintenance_date: due }).eq("id", match.existingSystemId);
       }
     }
     return "updated";

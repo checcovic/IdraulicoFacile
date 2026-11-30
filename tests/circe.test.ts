@@ -69,7 +69,7 @@ describe("record extraction with the default mapping", () => {
     expect(r.generators[1].manufacturer).toBe("Sole Prova");
     expect(r.maintenance.map((m) => m.date)).toEqual(["2024-10-10", "2025-10-08"]);
     expect(r.system.last_maintenance_date).toBe("2025-10-08");
-    expect(r.inspections[0]).toMatchObject({ date: "2025-10-08", result: "Conforme", report_code: "R-2025-001", section: "11.1.1" });
+    expect(r.inspections[0]).toMatchObject({ date: "2025-10-08", result: "Conforme", report_code: "R-2025-001" });
   });
 
   it("collects warnings for invalid values instead of inventing data", () => {
@@ -102,6 +102,42 @@ describe("record extraction with the default mapping", () => {
     const paths = discoverPaths(parseXml(sample));
     const p = paths.find((x) => x.path.endsWith("Impianto/Generatore/Marca"));
     expect(p?.samples).toContain("Termoalfa");
+  });
+});
+
+describe("real CIRCE LibrettoImpianto structure (fictional values)", () => {
+  const libretto = readFileSync(path.resolve(__dirname, "fixtures/circe-libretto-fittizio.xml"));
+  const { records, error } = processXmlFile("libretto.xml", new Uint8Array(libretto), DEFAULT_MAPPING);
+  const r = records[0];
+
+  it("reads one system per file, including attribute values", () => {
+    expect(error).toBeUndefined();
+    expect(records).toHaveLength(1);
+    expect(r.system).toMatchObject({
+      circe_code: "999000000001",
+      category: "caldaia_condensazione",
+      manufacturer: "Termoalfa",
+      serial_number: "SN-FITT-1",
+      installation_date: "2012-12-01",
+      thermal_power_kw: 24.5,
+    });
+    expect(r.responsible).toMatchObject({ first_name: "Mario", last_name: "Esempio", tax_code: "RSSMRA85T10A562S" });
+    expect(r.address).toMatchObject({ address: "Via Esempio 7", municipality: "Portogruaro", province: "VE" });
+    expect(r.errors).toEqual([]);
+  });
+
+  it("uses section 11.1 periodic checks and operations as maintenance history, without duplicates", () => {
+    expect(r.maintenance.map((m) => m.date)).toEqual(["2024-10-15", "2025-10-18"]);
+    expect(r.system.last_maintenance_date).toBe("2025-10-18");
+    expect(r.generators).toHaveLength(1);
+  });
+
+  it("keeps energy efficiency checks separate", () => {
+    expect(r.inspections.map((i) => i.date)).toEqual(["2024-10-15", "2025-10-18"]);
+  });
+
+  it("does not mistake signature names (Firma/Nome) for the responsible person", () => {
+    expect(r.responsible.first_name).toBe("Mario");
   });
 });
 

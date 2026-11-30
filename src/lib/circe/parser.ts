@@ -66,6 +66,10 @@ export function parseXml(input: string | Uint8Array): XmlNode {
 }
 
 function decodeXml(bytes: Uint8Array): string {
+  // Real UTF-16 files start with a byte-order mark. (CIRCE exports often DECLARE utf-16 but are
+  // actually UTF-8/ASCII without a BOM: those are handled as UTF-8 below.)
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
   // Respect a declared ISO-8859-1 / windows-1252 encoding (common in Italian PA exports).
   const head = new TextDecoder("latin1").decode(bytes.subarray(0, 200));
   const m = /encoding\s*=\s*["']([A-Za-z0-9_-]+)["']/i.exec(head);
@@ -131,6 +135,15 @@ function descendantsNamed(node: XmlValue, name: string, acc: XmlValue[] = [], de
     descendantsNamed(v, name, acc, depth + 1);
   }
   return acc;
+}
+
+/** Like selectAll, but accepts several alternative paths separated by commas and concatenates the results. */
+export function selectMany(node: XmlValue, paths: string): XmlValue[] {
+  return paths
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .flatMap((p) => selectAll(node, p));
 }
 
 /** Returns all nodes/values matched by a path (see mapping.ts for syntax). */
@@ -327,7 +340,7 @@ export function extractRecords(tree: XmlNode, mapping: ImportMapping, fileName: 
     const resp = Object.fromEntries(RESPONSIBLE_FIELDS.map((f) => [f, pick(node, mapping.responsible[f])])) as ImportRecord["responsible"];
     const addr = Object.fromEntries(ADDRESS_FIELDS.map((f) => [f, pick(node, mapping.address[f])])) as Record<string, string | null>;
 
-    const generators: ImportGenerator[] = selectAll(node, mapping.generators.path)
+    const generators: ImportGenerator[] = selectMany(node, mapping.generators.path)
       .filter((g) => g && typeof g === "object")
       .slice(0, 20)
       .map((g) => {
@@ -343,15 +356,17 @@ export function extractRecords(tree: XmlNode, mapping: ImportMapping, fileName: 
         };
       });
 
-    const maintenance = selectAll(node, mapping.maintenance.path)
+    const maintenance = selectMany(node, mapping.maintenance.path)
       .slice(0, 100)
       .map((m) => ({
         date: dateOrWarn(pick(m, mapping.maintenance.fields.date), "Data manutenzione", warnings),
         notes: pick(m, mapping.maintenance.fields.notes),
       }))
-      .filter((m): m is { date: string; notes: string | null } => !!m.date);
+      .filter((m): m is { date: string; notes: string | null } => !!m.date)
+      // the same day can appear both as a periodic check and as an operation performed
+      .filter((m, i, all) => all.findIndex((x) => x.date === m.date) === i);
 
-    const inspections = selectAll(node, mapping.inspections.path)
+    const inspections = selectMany(node, mapping.inspections.path)
       .slice(0, 100)
       .map((c) => ({
         date: dateOrWarn(pick(c, mapping.inspections.fields.date), "Data controllo", warnings),

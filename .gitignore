@@ -10,3 +10,9 @@ next-env.d.ts
 .vercel
 supabase/.temp
 supabase/.branches
+
+# Real customer files must never be committed (personal data)
+/*.xml
+/*.pdf
+/*.zip
+/import-reali/

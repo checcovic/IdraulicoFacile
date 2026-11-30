@@ -158,7 +158,7 @@ export function ImportReview({
         )}
 
         <Card>
-          <div className="flex flex-wrap gap-1 border-b p-2">
+          <div className="flex flex-wrap items-center gap-1 border-b p-2">
             {(
               [
                 ["all", `Tutti (${records.length})`],
@@ -175,6 +175,37 @@ export function ImportReview({
                 {label}
               </button>
             ))}
+            {editable && stats.duplicate > 0 && (
+              <span className="ml-auto flex items-center gap-1 text-[13px] text-muted-foreground">
+                Già presenti:
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    setDecisions((prev) => {
+                      const next = { ...prev };
+                      for (const m of matches) if (m.status === "duplicate" && m.diffs.length) next[m.ref] = { action: "update" };
+                      return next;
+                    })
+                  }
+                >
+                  Aggiorna tutti
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    setDecisions((prev) => {
+                      const next = { ...prev };
+                      for (const m of matches) if (m.status === "duplicate") next[m.ref] = { action: "skip" };
+                      return next;
+                    })
+                  }
+                >
+                  Salta tutti
+                </Button>
+              </span>
+            )}
           </div>
           {rows.length === 0 ? (
             <p className="p-8 text-center text-sm text-muted-foreground">Nessun record in questa categoria.</p>

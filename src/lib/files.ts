@@ -14,6 +14,10 @@ export function sniffFileType(bytes: Uint8Array): SniffedType | null {
     if (["heic", "heix", "mif1", "msf1", "hevc"].includes(brand)) return "image/heic";
   }
   if (starts(0x50, 0x4b, 0x03, 0x04) || starts(0x50, 0x4b, 0x05, 0x06)) return "application/zip";
+  // XML in UTF-16 (byte-order mark followed by "<")
+  if ((starts(0xff, 0xfe) && b[2] === 0x3c && b[3] === 0x00) || (starts(0xfe, 0xff) && b[2] === 0x00 && b[3] === 0x3c)) {
+    return "application/xml";
+  }
   // XML: optional UTF-8 BOM / whitespace, then "<?xml" or a root element "<"
   let i = 0;
   if (starts(0xef, 0xbb, 0xbf)) i = 3;

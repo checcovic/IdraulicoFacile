@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-16" standalone="yes"?>
+<!-- FICTIONAL test data that mirrors the STRUCTURE of a real CIRCE "LibrettoImpianto" export. All values are invented. -->
+<LibrettoImpianto versione="1.0.0">
+  <IDLibretto>100001</IDLibretto>
+  <CodCatastoImpianto>999000000001</CodCatastoImpianto>
+  <CodChiave>FITTIZIO1</CodChiave>
+  <DataModifica>2025-10-20T10:00:00</DataModifica>
+  <SchedaIdentificativa>
+    <UbicazioneDestinazioneEdificio>
+      <Indirizzo>Via Esempio</Indirizzo>
+      <NumeroCivico>7</NumeroCivico>
+      <Comune>Portogruaro</Comune>
+      <Comune_Istat>027029</Comune_Istat>
+      <Provincia>VE</Provincia>
+    </UbicazioneDestinazioneEdificio>
+    <ResponsabileImpianto Tipologia="Proprietario">
+      <Nome>Mario</Nome>
+      <Cognome>Esempio</Cognome>
+      <CodiceFiscale>RSSMRA85T10A562S</CodiceFiscale>
+      <Firma><Nome>Mario</Nome><Cognome>Esempio</Cognome></Firma>
+    </ResponsabileImpianto>
+  </SchedaIdentificativa>
+  <Generatori>
+    <GruppiTermici_Caldaie>
+      <GruppoTermico posizione="1">
+        <SituazioneIniziale dataInstallazione="2012-12-01">
+          <Fabbricante>Termoalfa</Fabbricante>
+          <Modello>Condens 24 Fittizia</Modello>
+          <Matricola>SN-FITT-1</Matricola>
+          <Combustibile>GN</Combustibile>
+          <PotenzaTermicaUtile>24.5</PotenzaTermicaUtile>
+          <Tipo>Caldaia a condensazione</Tipo>
+        </SituazioneIniziale>
+      </GruppoTermico>
+    </GruppiTermici_Caldaie>
+  </Generatori>
+  <InterventiControlloEfficienzaEnergetica>
+    <Controllo data="2024-10-15"><RagioneSociale>Ditta Fittizia</RagioneSociale></Controllo>
+    <Controllo data="2025-10-18"><RagioneSociale>Ditta Fittizia</RagioneSociale></Controllo>
+  </InterventiControlloEfficienzaEnergetica>
+  <RisultatiVerifichePeriodiche>
+    <VerificheGruppiTermici_Caldaie>
+      <GruppoTermico posizione="1">
+        <Verifiche>
+          <VerificaGruppoTermico data="2024-10-15"><numero>1</numero></VerificaGruppoTermico>
+          <VerificaGruppoTermico data="2025-10-18"><numero>2</numero></VerificaGruppoTermico>
+        </Verifiche>
+      </GruppoTermico>
+      <InterventiControlloManutenzione>
+        <OperazioniEseguite>
+          <OperazioneEseguita data="2025-10-18" nn="1"><Annotazioni></Annotazioni></OperazioneEseguita>
+        </OperazioniEseguite>
+      </InterventiControlloManutenzione>
+    </VerificheGruppiTermici_Caldaie>
+  </RisultatiVerifichePeriodiche>
+</LibrettoImpianto>
