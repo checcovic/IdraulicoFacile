@@ -40,6 +40,23 @@ export default async function ImportPage() {
         title="Importazione CIRCE"
         description="Importa gli impianti dai file XML esportati dal catasto regionale degli impianti termici del Veneto (CIRCE)."
       />
+      {(jobs ?? []).filter((j) => j.status === "parsed" || j.status === "importing").length > 0 && (
+        <div className="mb-4 rounded-lg border border-warning/50 bg-warning/10 p-4 text-sm">
+          <p className="font-medium">Hai importazioni non ancora confermate</p>
+          <p className="mt-0.5 text-muted-foreground">I dati vengono salvati nell&apos;archivio solo dopo aver cliccato &quot;Conferma e importa&quot;.</p>
+          <ul className="mt-2 grid gap-1">
+            {(jobs ?? [])
+              .filter((j) => j.status === "parsed" || j.status === "importing")
+              .map((j) => (
+                <li key={j.id}>
+                  <Link href={`/app/importazione/${j.id}`} className="font-medium text-primary hover:underline">
+                    {formatDateTime(j.created_at)} · {j.total_records} impianti · {j.status === "importing" ? "da riprendere" : "da confermare"} →
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>

@@ -135,7 +135,7 @@ export function ImportReview({
                 <p>Importazione interrotta: {summary.processed} di {records.length} record elaborati. Puoi riprendere da dove si era fermata.</p>
               ) : (
                 <p>
-                  Verranno importati <strong>{toImport}</strong> impianti. I duplicati sono impostati su <em>Salta</em>: scegli
+                  <strong>Anteprima: nessun dato è ancora stato salvato.</strong> Verranno importati <strong>{toImport}</strong> impianti. I duplicati sono impostati su <em>Salta</em>: scegli
                   &quot;Aggiorna&quot; o &quot;Rivedi&quot; per applicare le differenze.
                 </p>
               )}
