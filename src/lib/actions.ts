@@ -20,6 +20,9 @@ const DB_ERRORS: Record<string, string> = {
   maintenance_one_open_per_system: "Esiste già una scadenza aperta per questo impianto.",
   systems_circe_code_uniq: "Esiste già un impianto con questo codice CIRCE.",
   organizations_slug_key: "Questo indirizzo è già in uso: scegline un altro.",
+  NOT_AUTHENTICATED: "Sessione scaduta. Accedi di nuovo.",
+  PGRST202: "Il database online non è aggiornato: ricarica lo schema API in Supabase.",
+  PGRST205: "Il database online non è aggiornato: ricarica lo schema API in Supabase.",
   "row-level security": "Non hai i permessi per questa operazione.",
 };
 
@@ -43,7 +46,10 @@ export function friendlyError(err: unknown): string {
     if (text.includes(needle)) return message;
   }
   console.error("[action]", err);
-  return "Si è verificato un errore imprevisto. Riprova.";
+  // A short technical reference (Postgres/PostgREST error code) helps support without exposing data.
+  const code = typeof err === "object" && err !== null ? (err as { code?: string }).code : undefined;
+  const ref = code && /^[A-Z0-9]{3,10}$/.test(code) ? ` (codice ${code})` : "";
+  return `Si è verificato un errore imprevisto${ref}. Riprova.`;
 }
 
 /** Wraps a server action body so it always returns a serialisable ActionResult. */
