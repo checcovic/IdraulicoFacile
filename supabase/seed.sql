@@ -40,7 +40,7 @@ begin
                           raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
                           confirmation_token, email_change, email_change_token_new, recovery_token)
   values ('00000000-0000-0000-0000-000000000000', v_user, 'authenticated', 'authenticated', 'demo@servicedue.test',
-          crypt('Demo-ServiceDue-2026!', gen_salt('bf')), now(),
+          extensions.crypt('Demo-ServiceDue-2026!', extensions.gen_salt('bf')), now(),
           '{"provider":"email","providers":["email"]}', '{"full_name":"Utente Demo"}', now(), now(), '', '', '', '')
   on conflict (id) do nothing;
 

@@ -1,9 +1,11 @@
 -- ServiceDue — core schema
 -- Multi-tenant: every business table carries organization_id and is protected by RLS (see 0002).
 
-create extension if not exists pgcrypto;
-create extension if not exists pg_trgm;
-create extension if not exists btree_gist;
+-- Supabase keeps extensions in the "extensions" schema; reference their objects explicitly.
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+create extension if not exists pg_trgm with schema extensions;
+create extension if not exists btree_gist with schema extensions;
 
 -- ─── Enums ──────────────────────────────────────────────────────────────────
 create type public.member_role as enum ('owner', 'admin', 'office', 'technician');
@@ -84,7 +86,8 @@ create table public.organization_invitations (
   organization_id uuid not null references public.organizations (id) on delete cascade,
   email text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
   role public.member_role not null default 'office' check (role <> 'owner'),
-  token text not null unique default encode(gen_random_bytes(32), 'hex'),
+  -- 244 bits of randomness from two v4 UUIDs (gen_random_uuid is built into Postgres, no extension needed)
+  token text not null unique default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
   invited_by uuid references auth.users (id) on delete set null,
   create_technician boolean not null default false,
   expires_at timestamptz not null default now() + interval '7 days',
@@ -173,7 +176,7 @@ create index customers_vat_idx on public.customers (organization_id, vat_number)
 create index customers_email_idx on public.customers (organization_id, lower(email)) where email is not null;
 create index customers_search_idx on public.customers using gin (
   (coalesce(first_name, '') || ' ' || coalesce(last_name, '') || ' ' || coalesce(company_name, '') || ' ' ||
-   coalesce(municipality, '') || ' ' || coalesce(tax_code, '')) gin_trgm_ops
+   coalesce(municipality, '') || ' ' || coalesce(tax_code, '')) extensions.gin_trgm_ops
 );
 
 create table public.properties (
